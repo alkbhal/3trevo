@@ -1,6 +1,6 @@
 # Ponto de parada
 
-**Última atualização:** 11/11/2026.
+**Última atualização:** 01/12/2026.
 **No ar:** #31 a #34, #38 e #43 (vídeo leve da home). Ponto de volta: `azul-20261030`.
 **Aval do dono (29/10):** "concluir o projeto" — cada etapa entra com prova e CI verdes.
 
@@ -29,5 +29,9 @@ Para nova edição do livro: editar o `.md` no forge → `python3 gerar-leitura.
 
 **14/11, áudio da amostra:** branch `ccr-29a3ea6a-p1nvl5` (3trevo e tr3vo-forge). Forge: `scripts/obras/narrar.py` + workflow "Narrar obra" (voz Piper `pt_BR-faber-medium`, licença CC0; um MP3 por capítulo; portões A1 duração e A2 termos vetados); "Compor obra" passa a pedir 2 secrets (`SUPABASE_SERVICE_KEY`, `TERMOS_VETADOS`). Site: tocador "Ouvir este capítulo" no leitor do Livre das Dívidas, com os 3 capítulos gratuitos em `assets/audio/livre-das-dividas/` (13,4 min). Prova: tocador abre e toca no celular simulado; capítulo pago sem tocador; checks do CI verdes (capas pulada: sem rede). **Não conferido:** qualidade da voz (ninguém ouviu ainda). EPUB e PDF da edição 2026-11 compostos fora do workflow e entregues ao dono; o depósito da loja segue com os arquivos de agosto.
 **Falta para o áudio do livro inteiro:** os 2 secrets no forge → "Narrar obra" com PUBLICAR (grava em `media/audiobooks/<slug>/`) → rota no worker que assina o áudio para quem comprou → tocador ler dessa rota nos capítulos pagos.
+
+**01/12, nota fiscal — dados do comprador (#29, na `main`):** checkout pede CPF/CNPJ (validado; CNPJ precisa estar ativo na Receita, via BrasilAPI) e endereço (CEP preenche pela BrasilAPI); comprador no exterior informa país e endereço. Tabela `dados_fiscais` **criada em produção** (RLS sem política: só o worker lê e grava; testada: aceita BR e exterior completos, recusa BR sem CEP). Capa de Isa, Isma e Tintim corrigida pela bíblia (porta em três faixas, "TINTIM" sem acento) e já apontada no `catalogo`. Emissão de NF-e pelo Bling: PR #30 **fechado pelo dono**, código guardado no branch `ccr-7d4f3d59-28dzzi-bling`.
+**Falta (dono):** publicar o worker (Actions → "Publicar servidor do site" → PUBLICAR). Sem isso o checkout já coleta os dados, mas a tabela não recebe nada. A publicação leva também o que entrou depois de 25/11 (aba Produção, sessão do admin, audiobook M4B, ilustrações); nada disso pede tabela ou secret novo além de `GH_PRODUCAO_TOKEN`, opcional. Ponto de volta: `9c08d05`.
+**Capa em alta:** a corrigida tem 542 px (veio do PDF da bíblia). Para KDP/impressão, falta o PNG original da capa no R2 para refazer as correções em alta.
 
 **Materiais:** skill em `.claude/skills/pagina-de-obra/`; regulamento em `docs/nema/regulamento-geral-v1-rascunho.md`; decisões e pendências em `docs/nema/modelo-e-plano.md`.
