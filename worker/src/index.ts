@@ -40,6 +40,7 @@ import {
 import { handleAiStudio } from './routes/admin-ai-studio';
 import { handleNemaSaldo } from './routes/nema';
 import { handleAticoAcesso } from './routes/atico';
+import { handleFinintelCodigo } from './routes/finintel';
 import { handleClientePerfil } from './routes/perfil';
 import { handleLeitura, handleLeituraAudio } from './routes/leitura';
 import { handleAdminLogin, handleAdminStats, handleAdminDefinirSenha, handleAdminLogout } from './routes/admin-auth';
@@ -267,6 +268,9 @@ async function dispatch(request: Request, env: Env, path: string, method: string
     }
     if (path === '/api/atico/acesso' && method === 'GET') {
       return handleAticoAcesso(request, env);
+    }
+    if (path === '/api/finintel/codigo' && method === 'GET') {
+      return handleFinintelCodigo(request, env);
     }
 
     if (path.startsWith('/api/leitura/') && path.endsWith('/audio') && method === 'GET') {

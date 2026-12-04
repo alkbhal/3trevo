@@ -892,6 +892,7 @@ nav{
   <!-- ── ABA: PLANILHA VIVA ── -->
   <div id="aba-planilhaviva" class="aba-conteudo" role="tabpanel" data-so-pt>
     <div class="sec-titulo">Planilha Viva · SFDTT</div>
+    <div id="conteudoCodigoEbook"></div>
     <div id="conteudoPlanilhaViva"></div>
   </div>
 
@@ -1062,7 +1063,7 @@ function trocarAba(id, btn) {
     if (id === 'extrato')    carregarExtrato();
     if (id === 'assinatura') carregarAssinatura();
   }
-  if (id === 'planilhaviva') carregarPlanilhaViva();
+  if (id === 'planilhaviva') { carregarCodigoEbook(); carregarPlanilhaViva(); }
 }
 
 // ── STATS ─────────────────────────────────────────────────
@@ -1939,6 +1940,42 @@ async function carregarAssinatura() {
       <a href="mailto:sac@3trevo.com.br" style="color:var(--ouro);text-decoration:none">sac@3trevo.com.br</a>
     </div>
   </div>`;
+}
+
+// ── CÓDIGO DO E-BOOK → FININTEL ─────────────────────────────
+// Quem comprou "Livre das Dívidas" vê aqui o código que libera o FinIntel sem prazo.
+async function carregarCodigoEbook() {
+  const cont = document.getElementById('conteudoCodigoEbook');
+  if (!cont) return;
+  cont.innerHTML = '';
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    const r = await fetch('https://tres-trevo-api.al-kbhal.workers.dev/api/finintel/codigo', {
+      headers: { 'Authorization': `Bearer ${session.access_token}` },
+    });
+    const d = await r.json();
+    if (!d.comprou) return;
+    if (!d.ok || !/^LDD-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.codigo || '')) {
+      cont.innerHTML = `<div class="plano-card" style="margin-bottom:24px"><div class="plano-nome">FinIntel do seu livro</div>
+        <p style="font-size:16px;line-height:1.8;color:#333">Não conseguimos buscar o seu código agora. Tente de novo em alguns minutos ou escreva para
+        <a href="mailto:sac@3trevo.com.br" style="color:#1e5c3a">sac@3trevo.com.br</a>.</p></div>`;
+      return;
+    }
+    cont.innerHTML = `
+      <div class="plano-card" style="margin-bottom:24px">
+        <div class="plano-nome">FinIntel do seu livro</div>
+        <p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0 16px">
+          O "Livre das Dívidas" vem com o FinIntel, sem prazo. Use este código uma vez:
+        </p>
+        <p style="font-size:24px;font-family:Menlo,Consolas,monospace;letter-spacing:2px;color:#0f2d1a;margin:0 0 20px">${d.codigo}</p>
+        <a href="https://finintel.com.br/?ebook=${encodeURIComponent(d.codigo)}" target="_blank" rel="noopener noreferrer"
+           class="plano-acao" style="text-decoration:none;display:inline-flex">Ativar no FinIntel →</a>
+        <p style="font-size:15px;line-height:1.8;color:#555;margin-top:16px">
+          Já tem conta? Abra o app e digite o código em Conta → Código do e-book.
+        </p>
+      </div>`;
+  } catch (e) { /* sem rede: o bloco só não aparece */ }
 }
 
 // ── PLANILHA VIVA ─────────────────────────────────────────

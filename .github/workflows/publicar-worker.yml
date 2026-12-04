@@ -8,6 +8,9 @@
 # Opção "gerar_segredo_forge": cria um FORGE_DOWNLOAD_SECRET novo e aleatório e grava o MESMO valor
 # no Worker do site e no Worker tr3vo-forge. O valor nunca aparece no log e ninguém precisa conhecê-lo;
 # para trocar, basta rodar de novo com a opção marcada.
+#
+# Opção "gerar_chave_finintel": mesma ideia para a ligação loja → FinIntel. Grava o MESMO valor como
+# FININTEL_LOJA_CHAVE no Worker do site e EBOOK_LOJA_CHAVE no Worker sfdtt (FinIntel), na mesma conta.
 name: Publicar servidor do site
 
 on:
@@ -18,6 +21,10 @@ on:
         required: true
       gerar_segredo_forge:
         description: 'Gerar e gravar um FORGE_DOWNLOAD_SECRET novo (site + forge)'
+        type: boolean
+        default: false
+      gerar_chave_finintel:
+        description: 'Gerar e gravar a chave da ligação loja → FinIntel (site + sfdtt)'
         type: boolean
         default: false
 
@@ -59,6 +66,15 @@ jobs:
           printf '%s' "$S" | npx wrangler secret put FORGE_DOWNLOAD_SECRET --name tr3vo-forge
           unset S
           echo "Segredo gravado nos dois Workers (valor não exibido)."
+      - name: Gerar e gravar a chave loja → FinIntel (site + sfdtt)
+        if: ${{ github.event.inputs.gerar_chave_finintel == 'true' }}
+        run: |
+          S="$(openssl rand -hex 32)"
+          echo "::add-mask::$S"
+          printf '%s' "$S" | npx wrangler secret put FININTEL_LOJA_CHAVE --name tres-trevo-api
+          printf '%s' "$S" | npx wrangler secret put EBOOK_LOJA_CHAVE --name sfdtt
+          unset S
+          echo "Chave gravada nos dois Workers (valor não exibido)."
       - name: Conferir que o site responde
         working-directory: .
         run: |
