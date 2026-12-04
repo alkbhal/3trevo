@@ -21,6 +21,7 @@ import {
   creditarCompraNema, estornarCompraNema, reservaDoMetadata, valorNemaReais,
 } from './nema';
 import { validarDadosNF, payerMP, salvarDadosFiscais } from '../fiscal';
+import { emitirCodigoFinintel, SLUG_EBOOK_FININTEL, type CodigoFinintel } from './finintel';
 
 function escapeHtml(s: string): string {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -290,6 +291,10 @@ export async function processarPagamentoAprovado(env: Env, mpPayment: any, mpPay
   if (rpc.purchase_id) nemaGanho = await creditarCompraNema(env, userId, rpc.purchase_id, valor);
 
   if (entregar) {
+    // Livre das Dívidas: código que libera o Freemium no FinIntel (falha não bloqueia a entrega).
+    const finintel = productSlug === SLUG_EBOOK_FININTEL && rpc.purchase_id
+      ? await emitirCodigoFinintel(env, String(rpc.purchase_id))
+      : null;
     if (env.RESEND_API_KEY) {
       await enviarEmailCompra(env, {
         email: emailPagador,
@@ -301,6 +306,7 @@ export async function processarPagamentoAprovado(env: Env, mpPayment: any, mpPay
         nema: nemaGanho,
         valorNema: nemaGanho > 0 ? await valorNemaReais(env) : 0,
         valor,
+        finintel,
       }).catch(err => console.error('[webhook] email falhou:', err));
     }
   }
@@ -790,6 +796,7 @@ async function enviarEmailCompra(
     nema: number;
     valorNema: number;
     valor: number;
+    finintel?: CodigoFinintel | null;
   }
 ): Promise<void> {
   // acesso_app (plano do Ático): não há arquivo; o botão leva à área do cliente.
@@ -877,6 +884,29 @@ async function enviarEmailCompra(
     </td></tr>
     </table>
   </td></tr>`}
+
+  ${opts.finintel ? `<!-- FinIntel -->
+  <tr><td style="padding:0 48px 28px">
+    <table width="100%" cellpadding="0" cellspacing="0"
+           style="background:#f0f7f2;border:1px solid rgba(26,74,46,.15);border-left:3px solid #1e5c3a">
+    <tr><td style="padding:18px 20px">
+      <p style="margin:0 0 8px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#1a4a2e">✦ Seu acesso ao FinIntel</p>
+      <p style="margin:0 0 12px;font-size:15px;color:#333;line-height:1.7">
+        O livro vem com o FinIntel, o app que aplica o método nas suas contas. Uso sem prazo.
+      </p>
+      <p style="margin:0 0 14px;font-size:20px;font-family:Menlo,Consolas,monospace;color:#0f2d1a;letter-spacing:2px">
+        ${escapeHtml(opts.finintel.codigo)}
+      </p>
+      <a href="${opts.finintel.link}"
+         style="display:inline-block;padding:12px 18px;background:#1e5c3a;color:#f0ebe0;text-decoration:none;font-size:14px;font-weight:500">
+        Ativar no FinIntel →
+      </a>
+      <p style="margin:12px 0 0;font-size:13px;color:#666;line-height:1.6">
+        Já tem conta? Abra o app e digite o código em Conta → Código do e-book. O código vale uma vez.
+      </p>
+    </td></tr>
+    </table>
+  </td></tr>` : ''}
 
   <!-- Nema -->
   ${opts.nema > 0 ? `<tr><td style="padding:0 48px 28px">
