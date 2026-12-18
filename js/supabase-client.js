@@ -23,7 +23,7 @@ const EDGE_BASE = `${SUPABASE_URL}/functions/v1`;
 // corrigidos pro valor real (estavam congelados desde uma edição antiga do HTML,
 // nunca atualizados quando o preço mudou no admin). Ver commit desta correção.
 const CATALOGO = {
-  '3a-guerra':          { titulo: 'O Nascimento Silencioso da 3ª Guerra Mundial', autor: 'Said Anes', genero: 'Ficção Documental', cotas: 10, preco: 35.00 },
+  '3a-guerra':          { titulo: 'O Nascimento Silencioso da 3ª Guerra Mundial', autor: 'Said Anes', genero: '', cotas: 10, preco: 35.00 },
   habitaculos:          { titulo: 'Habitáculos do Fim',                           autor: 'Said Anes', genero: 'Ensaio',            cotas: 10, preco: 35.00 },
   'ultima-coisa':       { titulo: 'A Última Coisa que Ela Disse',                 autor: 'Said Anes', genero: 'Ficção Literária',  cotas: 10, preco: 35.00 },
   'caminho-rubro-vol1': { titulo: 'Caminho Rubro — Vol. 1: A Engenharia da Tirania', autor: 'Said Anes', genero: 'Ensaio Político', cotas: 3, preco: 29.90 },

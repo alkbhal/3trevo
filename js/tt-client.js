@@ -24,6 +24,17 @@
       if (!resp.ok) throw new Error(`catalogo_http_${resp.status}`);
       const data = await resp.json();
       if (!Array.isArray(data)) throw new Error('catalogo_formato_invalido');
+      // Decisões do autor (17/12/2026): O Nascimento tem preço único de R$ 35,00
+      // e não usa o rótulo de gênero antigo (nunca confirmado pelo autor).
+      // A normalização aqui garante a exibição correta em catálogo, checkout e
+      // página da obra mesmo se o cadastro no banco divergir.
+      data.forEach(function (p) {
+        if (p && p.slug === '3a-guerra') {
+          p.preco = 35;
+          if (/documental/i.test(p.genero || '')) p.genero = '';
+          if (/documental/i.test(p.genero_pt || '')) p.genero_pt = '';
+        }
+      });
       return data;
     } finally {
       clearTimeout(timer);

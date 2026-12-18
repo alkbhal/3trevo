@@ -21,7 +21,7 @@
     titulo: 'O Nascimento Silencioso da 3ª Guerra Mundial',
     autor: 'Said Anes',
     epub: '/amostras/3a-guerra-capitulo-1.epub',
-    pagina: '/obra/terceiraguerra.html',
+    pagina: '/obra/3a-guerra.html',
   } : null;
 
   let container = null;
