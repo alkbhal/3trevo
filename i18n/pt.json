@@ -63,7 +63,7 @@
   },
   {
    "q": "O que é o Nema?",
-   "r": "É o ponto de fidelidade da editora: a nossa moeda de descontos. Você ganha Nema ao comprar e usa o saldo em novas compras. As regras de emissão e uso, inclusive de campanhas e promoções futuras, estão nas Regras do Nema."
+   "r": "É o ponto de fidelidade da editora: uma moeda que paga parte dos seus próximos livros. Você ganha Nema ao comprar e usa o saldo em novas compras. As regras de emissão e uso, inclusive de campanhas e promoções futuras, estão nas Regras do Nema."
   },
   {
    "q": "Quando posso usar meu Nema?",
@@ -71,11 +71,11 @@
   },
   {
    "q": "Como uso o Nema?",
-   "r": "Entre no seu espaço de cliente e vá ao pagamento da próxima compra. Marque \"Usar meu saldo Nema\" e ganhe desconto. Também há campanhas de uso: acompanhe por aqui e pelas nossas redes."
+   "r": "Entre no seu espaço de cliente e vá ao pagamento da próxima compra. Marque \"Usar meu saldo Nema\" e pague até metade do preço com ele. Também há campanhas de uso: acompanhe por aqui e pelas nossas redes."
   },
   {
    "q": "Posso trocar Nema por dinheiro?",
-   "r": "Não. Nema só vale como desconto em compras na editora e não pode ser transferido para outra pessoa."
+   "r": "Não. Nema só serve para pagar parte de compras na editora e não pode ser transferido para outra pessoa."
   },
   {
    "q": "Posso pedir reembolso?",
@@ -150,7 +150,7 @@
  "js.nema.catalogo": "Ver o catálogo",
  "js.nema.como": "Como o Nema funciona",
  "js.nema.rotulo": "Nema · ponto de fidelidade",
- "js.nema.texto": "10% do valor de cada e-book volta para você em Nema, e o saldo vira desconto na próxima leitura (até metade do preço). Liberado 7 dias depois da compra.",
+ "js.nema.texto": "10% do valor de cada e-book volta para você em Nema, e o saldo paga até metade do preço de um próximo livro. Liberado 7 dias depois da compra.",
  "js.nema.titulo": "Sua primeira compra já rende Nema",
  "meta.idioma.nome": "Português",
  "nav.logo": "Editora Três <span>Trevo</span>"
