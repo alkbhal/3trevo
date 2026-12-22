@@ -63,6 +63,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}th,td{
 .delta{font-family:var(--mono);font-weight:700}.up{color:var(--gain)}.down{color:var(--loss)}.flat{color:var(--warn)}
 .float{position:fixed;z-index:20;font:700 22px var(--mono);pointer-events:none;animation:rise .8s ease-out forwards}@keyframes rise{to{transform:translateY(-80px);opacity:0}}
 .missao{display:flex;gap:10px;align-items:center;padding:14px 16px;border:1px dashed var(--accent);border-radius:12px;margin:0 0 20px;cursor:pointer;font-weight:500}.missao input{width:22px;height:22px;accent-color:var(--accent)}
+.primary:disabled{opacity:.5;cursor:not-allowed}.captura .tm input{min-height:46px}
 .fimcena{font-weight:600}
 .primary{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:12px;border:0;background:var(--accent);color:#FFFDF9;font:600 17px var(--sans);cursor:pointer;text-decoration:none}
 .ghost{background:none;border:0;color:var(--fg-2);font:500 16px var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:8px 0}
@@ -100,7 +101,7 @@ footer.progress{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(
 <div class="sheet" id="sheet" hidden><div class="sheet-box"><button class="sheet-close" data-fecha aria-label="Fechar">×</button><div id="sheetBody"></div></div></div>
 <div class="aviso" id="aviso" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-<script src="/js/supabase-client.js?v=bace3c9d" defer></script>
-<script type="module" src="/js/leitura-interativa.js?v=34c082bd"></script>
+<script src="/js/supabase-client.js?v=97ca610d" defer></script>
+<script type="module" src="/js/leitura-interativa.js?v=2625af58"></script>
 </body>
 </html>

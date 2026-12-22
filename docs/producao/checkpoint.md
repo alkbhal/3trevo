@@ -1,6 +1,15 @@
 # Ponto de parada
 
-**Última atualização:** 11/11/2026.
+**Última atualização:** 22/12/2026.
+
+**22/12, padrão único das páginas (ordem do dono):** branch `verde-20261222`; ponto de volta `azul-20261222` e cópia do banco no schema `backup_20261222`.
+- Páginas 3ª Guerra, Livre e Isa no mesmo modelo; Antifalência e Justiça(mento) com aviso "Em revisão"; A Última Coisa fora de venda.
+- Captura do Livre: `POST /api/leads/livre` + modelos `livre_1` a `livre_4`. O formulário só aparece depois que o servidor novo estiver no ar.
+- Carrinho: obra fora de venda não gera lembrete.
+- **Depende de clique do dono (Actions):** no tr3vo-forge, "Entregar arquivo aprovado" com PUBLICAR para `3a-guerra` e `isa-isma-tintim`; aqui, "Publicar servidor do site" com PUBLICAR.
+- **Depois da troca do Isa:** juntar o PR da página com ilustrações e amostra (`verde-isa-20261222`).
+- Nema e áudio só voltam à página do Livre depois de provados na compra de teste.
+
 **No ar:** #31 a #34, #38 e #43 (vídeo leve da home). Ponto de volta: `azul-20261030`.
 **Aval do dono (29/10):** "concluir o projeto" — cada etapa entra com prova e CI verdes.
 
