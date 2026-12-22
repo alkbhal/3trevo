@@ -67,11 +67,11 @@
   },
   {
    "q": "Quando posso usar meu Nema?",
-   "r": "Assim que o saldo for liberado, ele aparece no seu espaço de cliente. O prazo de liberação de cada Nema está nas Regras do Nema."
+   "r": "As moedas são liberadas 7 dias depois da compra e então aparecem no seu espaço de cliente. O prazo de liberação de cada Nema está nas Regras do Nema."
   },
   {
    "q": "Como uso o Nema?",
-   "r": "Entre no seu espaço de cliente e vá ao pagamento da próxima compra. Marque \"Usar meu saldo Nema\" e pague até metade do preço com ele. Também há campanhas de uso: acompanhe por aqui e pelas nossas redes."
+   "r": "Entre no seu espaço de cliente e vá ao pagamento da próxima compra. Marque \"Usar meu saldo Nema\" e pague até 50% do preço com ele. Também há campanhas de uso: acompanhe por aqui e pelas nossas redes."
   },
   {
    "q": "Posso trocar Nema por dinheiro?",
@@ -150,7 +150,7 @@
  "js.nema.catalogo": "Ver o catálogo",
  "js.nema.como": "Como o Nema funciona",
  "js.nema.rotulo": "Nema · ponto de fidelidade",
- "js.nema.texto": "10% do valor de cada e-book volta para você em Nema, e o saldo paga até metade do preço de um próximo livro. Liberado 7 dias depois da compra.",
+ "js.nema.texto": "10% do valor de cada e-book volta para você em Nema, e o saldo paga até 50% do preço de um próximo livro. Liberado 7 dias depois da compra.",
  "js.nema.titulo": "Sua primeira compra já rende Nema",
  "meta.idioma.nome": "Português",
  "nav.logo": "Editora Três <span>Trevo</span>"
