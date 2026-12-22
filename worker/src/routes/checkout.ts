@@ -916,7 +916,7 @@ async function enviarEmailCompra(
       <p style="margin:0 0 8px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#1a4a2e">✦ Nema</p>
       <p style="margin:0;font-size:14px;color:#444;line-height:1.6">
         Esta compra rendeu <strong>N$ ${opts.nema.toFixed(2).replace('.', ',')}</strong>
-        (R$ ${(opts.nema * opts.valorNema).toFixed(2).replace('.', ',')} de desconto na sua próxima compra).
+        (R$ ${(opts.nema * opts.valorNema).toFixed(2).replace('.', ',')} para pagar parte de um próximo livro).
         O saldo fica disponível em 7 dias, na sua
         <a href="${areaClienteUrl}" style="color:#1a4a2e;font-weight:600;text-decoration:none">área do cliente</a>.
       </p>
