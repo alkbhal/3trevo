@@ -538,7 +538,7 @@ VALUES
    'Said Anes', 'Ficção Literária', 76.74, 10, '#2a1a1a', 2),
   ('terceiraguerra', 'ebook', 'O Nascimento Silencioso da 3ª Guerra Mundial', 'The Silent Birth of WWIII',
    'Como guerras modernas acontecem sem disparos — no campo da informação, economia e política.',
-   'Said Anes', 'Ficção Documental', 76.74, 10, '#1a1a2e', 3),
+   'Said Anes', 'Ficção', 35.00, 10, '#1a1a2e', 3),
   ('antifalencia', 'ebook', 'O Guia Antifalência do Empreendedor Iniciante', 'Anti-Bankruptcy Guide Vol.1',
    'A conta que ninguém te obriga a fazer. Custos, precificação e ponto de equilíbrio.',
    'Said Anes', 'Manual', 46.04, 3, '#1a2a3e', 4)

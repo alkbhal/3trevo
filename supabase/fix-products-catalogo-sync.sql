@@ -58,9 +58,9 @@ UPDATE catalogo SET autor = 'Said Anes' WHERE slug = 'antifalencia';
 -- ── 6. Corrigir UTF-8 quebrado no catalogo ──────────────────
 UPDATE catalogo SET
   titulo = 'O Nascimento Silencioso da 3ª Guerra Mundial',
-  descricao = 'Um analista de logística percebe padrões nos dados que ninguém quer ver.',
-  genero = 'Ficção Documental',
-  genero_pt = 'Ficção Documental'
+  descricao = 'Quinze anos de logística ensinam a ler uma planilha antes de ler uma notícia.',
+  genero = 'Ficção',
+  genero_pt = 'Ficção'
 WHERE slug = '3a-guerra';
 
 UPDATE catalogo SET
