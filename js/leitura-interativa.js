@@ -130,8 +130,38 @@ function abrir(id, rolar = true) {
   }
   // capítulo lido ao chegar ao fim
   new IntersectionObserver((ents, obs) => { if (ents[0].isIntersecting) { obs.disconnect(); if (!S.lidos[item.id]) { S.lidos[item.id] = hoje(); ganhar(10, 'Capítulo lido: +10 PL'); progresso(); } } }).observe($('#fimcap'));
+  if (ACESSO === 'amostra' && prox && !LIVRO.capitulos[prox.id]) captura($('#fimcap'));
   ligarNav(); progresso();
   if (rolar) window.scrollTo(0, 0);
+}
+// ─── Captura do Livre: só no fim do trecho grátis, nunca condiciona a leitura ─
+const utm = () => {
+  const ler = (u) => { try { return new URL(u).searchParams; } catch { return new URLSearchParams(); } };
+  const aqui = ler(location.href);
+  const p = aqui.has('utm_source') ? aqui : ler(document.referrer.startsWith(location.origin) ? document.referrer : '');
+  return Object.fromEntries(['source', 'medium', 'campaign', 'content', 'term'].filter((k) => p.get('utm_' + k)).map((k) => [k, p.get('utm_' + k)]));
+};
+async function captura(ancora) {
+  const rota = API + '/api/leads/livre';
+  if (!(await fetch(rota).then((r) => r.ok).catch(() => false)) || !ancora.isConnected) return; // sem a rota no ar, não promete
+  const box = document.createElement('section'); box.className = 'panel captura';
+  box.innerHTML = `<h2>Quer continuar daqui?</h2><p>Deixe seu e-mail e a gente guarda o caminho de volta para o começo grátis — e te avisa do próximo passo para sair da dívida na ordem certa. São 4 e-mails em 9 dias, sem spam.</p>
+    <form novalidate><label class="tl"><span>Seu e-mail</span><span class="tm"><input type="email" name="email" autocomplete="email" placeholder="seu@email.com" required></span></label>
+    <label class="tc"><input type="checkbox" name="ok"> <span>Concordo em receber os e-mails da Editora Três Trevo sobre o <em>Livre das Dívidas</em>. Posso descadastrar a qualquer momento pelo link no rodapé.</span></label>
+    <button class="primary" disabled>Quero receber</button> <p class="note" role="alert"></p><p class="note"><a href="/privacidade.html">Como cuidamos dos seus dados</a></p></form>`;
+  ancora.after(box);
+  const form = box.querySelector('form'), botao = box.querySelector('button'), erro = box.querySelector('[role=alert]');
+  form.ok.onchange = () => { botao.disabled = !form.ok.checked; };
+  form.onsubmit = async (e) => {
+    e.preventDefault(); erro.textContent = '';
+    if (!form.ok.checked) return;
+    if (!form.email.value.trim() || !form.email.checkValidity()) { erro.textContent = 'Confira o e-mail digitado.'; form.email.focus(); return; }
+    botao.disabled = true;
+    const r = await fetch(rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: form.email.value, consentimento: true, utm: utm() }) }).catch(() => null);
+    if (r && r.ok) { box.innerHTML = '<p role="status"><strong>Pronto.</strong> O primeiro e-mail já está a caminho — confira também a caixa de spam na primeira vez.</p>'; return; }
+    erro.textContent = r && r.status === 429 ? 'Muitas tentativas. Tente de novo em uma hora.' : 'Não deu certo agora. Tente de novo em instantes.';
+    botao.disabled = false;
+  };
 }
 // ─── Áudio do capítulo (narração publicada em /assets/audio) ─────────────────
 function ouvir(id, prose) {

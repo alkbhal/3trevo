@@ -48,6 +48,7 @@ import { handleAdminProducao } from './routes/admin-producao';
 import { handleAdminForge } from './routes/admin-forge';
 import { handleTrack, handleMetaCapi } from './routes/track';
 import { handleLeadCapture, handleUnsubscribe } from './routes/leads';
+import { handleLeadLivre } from './routes/leads-livre';
 import { handleAdminMarketingStats } from './routes/admin-marketing';
 import { handleAdminBI } from './routes/admin-bi';
 import { handleForgeDelivery, handleAdminForgeLinks, handleAdminForgeArquivos } from './routes/forge-webhook';
@@ -192,6 +193,9 @@ async function dispatch(request: Request, env: Env, path: string, method: string
     if (path === '/api/track' && method === 'POST') return handleTrack(request, env);
     if (path === '/api/track/capi' && method === 'POST') return handleMetaCapi(request, env);
     if (path === '/api/leads/capture' && method === 'POST') return handleLeadCapture(request, env);
+    // GET só diz que a captura está no ar: o leitor mostra o formulário depois dessa resposta.
+    if (path === '/api/leads/livre' && method === 'GET') return json({ ok: true });
+    if (path === '/api/leads/livre' && method === 'POST') return handleLeadLivre(request, env);
     if (path === '/api/leads/unsub' && method === 'GET') return handleUnsubscribe(request, env);
 
     // Depoimentos públicos (aprovados — para o site)

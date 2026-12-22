@@ -5,15 +5,20 @@
 
 import type { Env } from '../types';
 import { sb } from '../sb';
-import { TAG_RECOVERY_1, TAG_RECOVERY_2, leadTemCompraAtiva } from './cart-recovery';
+import { TAG_RECOVERY_1, TAG_RECOVERY_2, leadTemCompraAtiva, leadTemTitulo } from './cart-recovery';
 import { emSilencio } from './janela-envio';
 
-export async function handleEmailEngine(env: Env): Promise<void> {
+// Sequência do Livre das Dívidas (captura em leads-livre.ts): para quando a pessoa compra o livro.
+export const SLUG_LIVRE = 'livre-das-dividas';
+export const TAGS_LIVRE = ['livre_1', 'livre_2', 'livre_3', 'livre_4'];
+
+/** Sem `leadId`: todos os e-mails vencidos (cron). Com `leadId`: só a sequência do Livre dessa pessoa. */
+export async function handleEmailEngine(env: Env, leadId?: string): Promise<void> {
   if (!env.RESEND_API_KEY) return;
 
   const now = new Date().toISOString();
   const dueResp = await sb(env,
-    `email_sequence?sent_at=is.null&scheduled_at=lte.${now}&order=scheduled_at.asc&limit=50&select=id,lead_id,sequence_step,tag`
+    `email_sequence?sent_at=is.null&scheduled_at=lte.${now}${leadId ? `&lead_id=eq.${leadId}&tag=in.(${TAGS_LIVRE.join(',')})` : ''}&order=scheduled_at.asc&limit=50&select=id,lead_id,sequence_step,tag`
   );
   const due = (await dueResp.json()) as any[];
   if (!Array.isArray(due) || due.length === 0) return;
@@ -36,6 +41,16 @@ export async function handleEmailEngine(env: Env): Promise<void> {
       // Comprou entre o agendamento e o envio — recuperação não faz mais sentido.
       await sb(env, `email_sequence?id=eq.${item.id}`, { method: 'DELETE' });
       continue;
+    }
+
+    if (TAGS_LIVRE.includes(item.tag)) {
+      let jaTem: boolean;
+      try { jaTem = await leadTemTitulo(env, lead.email, SLUG_LIVRE); }
+      catch (e) { console.error('[email-engine] compra do Livre não conferida:', e); continue; } // tenta no próximo ciclo
+      if (jaTem) {
+        await sb(env, `email_sequence?id=eq.${item.id}`, { method: 'DELETE' });
+        continue;
+      }
     }
 
     const tplResp = await sb(env, `email_templates?tag=eq.${encodeURIComponent(item.tag)}&select=subject,html`);
