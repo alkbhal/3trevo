@@ -29,6 +29,8 @@ export interface Env {
 
   // IA
   ANTHROPIC_KEY: string;
+  // Chamadas pagas de IA no site: só saem com "ligada" (ordem do dono, 23/12/2026). Padrão: desligadas.
+  IA_SITE?: string;
 
   // Pagamentos — Mercado Pago
   MP_ACCESS_TOKEN?: string;  // APP_USR-... (wrangler secret put MP_ACCESS_TOKEN)

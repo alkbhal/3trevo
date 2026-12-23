@@ -72,8 +72,8 @@ async function validarCamada2Haiku(
   texto: string,
   ebook_titulo: string
 ): Promise<ValidacaoHaiku> {
-  if (!env.ANTHROPIC_KEY) {
-    // Sem chave → revisão manual conservadora
+  if (env.IA_SITE !== 'ligada' || !env.ANTHROPIC_KEY) {
+    // IA desligada ou sem chave → revisão manual, sem custo
     return { decisao: 'revisao_manual', confianca: 0.5 };
   }
 

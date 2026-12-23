@@ -5,6 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ENVIRONMENT = "production"
+IA_SITE = "desligada" # "ligada" libera as chamadas pagas de IA do site (Studio do admin e triagem de depoimentos)
 SUPABASE_URL = "https://xfkepekffdyrtcgagwqo.supabase.co"
 
 # Secrets (configurar via: npx wrangler secret put NOME)
