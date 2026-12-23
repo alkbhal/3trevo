@@ -10,7 +10,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL  = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY   = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const ANTHROPIC_KEY = Deno.env.get('ANTHROPIC_KEY') ?? '';
+// IA paga desligada por padrão (ordem do dono, 23/12/2026): sem IA_LIGADA=sim o depoimento vai para revisão manual.
+const ANTHROPIC_KEY = Deno.env.get('IA_LIGADA') === 'sim' ? (Deno.env.get('ANTHROPIC_KEY') ?? '') : '';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin':  '*',

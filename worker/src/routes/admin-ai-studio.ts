@@ -141,6 +141,9 @@ function limparResposta(resposta: string): string {
 // ─── Handler principal ────────────────────────────────────────────────────────
 export async function handleAiStudio(request: Request, env: Env): Promise<Response> {
   if (!(await verificarToken(request, env))) return new Response('Unauthorized', { status: 401 });
+  if (env.IA_SITE !== 'ligada') {
+    return Response.json({ ok: false, erro: 'IA paga desligada. Para usar, ligue IA_SITE em worker/wrangler.toml e publique.' }, { status: 403 });
+  }
 
   let body: any;
   try { body = await request.json(); } catch { return Response.json({ ok: false, erro: 'json_invalido' }, { status: 400 }); }
