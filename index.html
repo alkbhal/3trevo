@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-lang="pt">
 <head>
+  <!-- Desempenho: poster do vídeo do topo e script do catálogo baixam em paralelo com o HTML. -->
+  <link rel="preload" as="image" href="assets/hero-reel-poster.jpg" fetchpriority="high">
+  <link rel="preload" as="script" href="/js/tt-client.js?v=6e27b709">
   <script src="/js/consentimento.js?v=31017ee2" data-fb="PageView" defer></script>
   <script src="/js/vinheta.js?v=3e6e2e43" defer></script>
   <style>
