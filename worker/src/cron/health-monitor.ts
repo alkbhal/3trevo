@@ -20,6 +20,7 @@
 import type { Env } from '../types';
 import { logError, KV_HEALTH_LAST, KV_HEALTH_LOG, KV_FAIL_LOGINS, KV_HMAC_FAILURES } from '../routes/health';
 import { rodarGuardiao } from '../guardiao/monitor';
+import { conferirErrosEChaves, alertaNovo } from './alerta-erros';
 
 const ALERTA_EMAIL  = 'sac@3trevo.com.br';
 const FROM_EMAIL    = 'sistema@3trevo.com.br';
@@ -216,12 +217,16 @@ export async function handleHealthMonitor(env: Env): Promise<void> {
   //    e-mail de alerta abaixo; "não deu para verificar" entra em `avisos`.
   const guardiao = await rodarGuardiao(env, erros, avisos);
 
+  // 6b. Alerta de erro simples: respostas 5xx da última hora e chaves de pagamento ausentes
+  const errosRota = await conferirErrosEChaves(env, erros, avisos);
+
   // 7. Salvar resultado no KV
   const resultado = {
     ok: erros.length === 0,
     erros,
     avisos,
     guardiao,
+    erros_rota: errosRota,
     supabase: { ok: supabase.ok, latencia_ms: supabase.latencia_ms },
     kv: { ok: kv.ok },
     seguranca: seg,
@@ -245,8 +250,12 @@ export async function handleHealthMonitor(env: Env): Promise<void> {
       'Acesse o painel admin para detalhes: https://3trevo.com.br/admin.html',
     ].join('\n');
 
-    await enviarAlerta(env, `${erros.length} erro(s) crítico(s) detectado(s)`, corpo);
-    console.error('[monitor] Alertas enviados. Erros:', erros);
+    if (await alertaNovo(env, erros)) {
+      await enviarAlerta(env, `${erros.length} erro(s) crítico(s) detectado(s)`, corpo);
+      console.error('[monitor] Alertas enviados. Erros:', erros);
+    } else {
+      console.error('[monitor] Mesmos erros já avisados nas últimas 24 h; e-mail não repetido. Erros:', erros);
+    }
   } else if (avisos.length > 0) {
     console.warn('[monitor] Avisos:', avisos);
     // Avisos não geram email — apenas log
