@@ -71,6 +71,7 @@ import {
   registrarFalhaHMAC,
 } from './routes/health';
 import { handleHealthMonitor } from './cron/health-monitor';
+import { registrarErroRota } from './cron/alerta-erros';
 import {
   handleBibliotecaAcervo,
   handleBibliotecaAcesso,
@@ -145,9 +146,12 @@ export default {
 
     // Todas as respostas passam por withCors + global error handler
     try {
-      return withCors(await dispatch(request, env, path, method, origin), origin);
+      const resposta = await dispatch(request, env, path, method, origin);
+      if (resposta.status >= 500) await registrarErroRota(env, path, resposta.status);
+      return withCors(resposta, origin);
     } catch (err) {
       console.error('[worker] erro não capturado:', err);
+      await registrarErroRota(env, path, 500);
       return withCors(
         Response.json({ ok: false, erro: 'internal_error' }, { status: 500 }),
         origin
