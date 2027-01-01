@@ -85,6 +85,24 @@ function dadosNF() {
   if (nf.cep.length !== 8 || !/^[A-Z]{2}$/.test(nf.uf) || !nf.logradouro || !nf.numero || !nf.bairro || !nf.cidade) return null;
   return nf;
 }
+// O que falta na nota fiscal, como [rótulo, id do campo], na ordem da tela.
+function faltaNF() {
+  var f = [];
+  if (noExterior()) {
+    if (!/^[A-Z]{2}$/.test(campo('paisSelect').value)) f.push(['País', 'paisSelect']);
+    if (!campo('exRuaInput').value.trim()) f.push(['Endereço', 'exRuaInput']);
+    if (!campo('exCidadeInput').value.trim()) f.push(['Cidade', 'exCidadeInput']);
+    return f;
+  }
+  if (!tipoDocumento() || cnpjBloqueado) f.push(['CPF ou CNPJ', 'docInput']);
+  if (BrasilCampos.digitos(campo('cepInput').value).length !== 8) f.push(['CEP', 'cepInput']);
+  if (!/^[A-Z]{2}$/.test(campo('ufInput').value.trim().toUpperCase())) f.push(['UF', 'ufInput']);
+  if (!campo('ruaInput').value.trim()) f.push(['Rua', 'ruaInput']);
+  if (!campo('numeroInput').value.trim()) f.push(['Número', 'numeroInput']);
+  if (!campo('bairroInput').value.trim()) f.push(['Bairro', 'bairroInput']);
+  if (!campo('cidadeInput').value.trim()) f.push(['Cidade', 'cidadeInput']);
+  return f;
+}
 function aoDigitarDocumento() {
   var el = campo('docInput');
   el.value = BrasilCampos.mascaraDocumento(el.value);
@@ -162,7 +180,11 @@ async function aoDigitarCep() {
     return validarFormulario();
   }
   preencherEndereco(r.endereco, false);
-  aviso('cepAviso', 'Endereço preenchido. Confira e informe o número.', 'ok');
-  campo(r.endereco.logradouro ? 'numeroInput' : 'ruaInput').focus();
+  // Cidade pequena tem um CEP só: a busca traz a cidade, mas não a rua nem o bairro.
+  var semRua = !campo('ruaInput').value.trim(), semBairro = !campo('bairroInput').value.trim();
+  if (semRua || semBairro) aviso('cepAviso', 'Achamos a cidade. Escreva à mão ' + (semRua && semBairro ? 'a rua e o bairro' : semRua ? 'a rua' : 'o bairro') + '.', 'erro');
+  else aviso('cepAviso', 'Endereço preenchido. Confira e informe o número.', 'ok');
+  var prox = campo(semRua ? 'ruaInput' : 'numeroInput');
+  prox.scrollIntoView({ block: 'center' }); prox.focus({ preventScroll: true });
   validarFormulario();
 }

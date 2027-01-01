@@ -112,6 +112,11 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:0 48px;height:64px;
   align-items:center;justify-content:center;gap:10px}
 .btn-comprar:hover{background:var(--verde-claro)}
 .btn-comprar:disabled{opacity:.4;cursor:not-allowed}
+.btn-comprar.espera{opacity:.55}
+.falta-pagar{font-size:14px;line-height:1.5;color:#922b21;margin:0 0 10px;min-height:0}.falta-pagar:empty{display:none}
+/* celular: o aviso de cookies fica embaixo; o campo em foco sobe para o meio da tela e nunca fica atrás dele */
+html.tt-com-aviso body{padding-bottom:220px}
+.campo-input{scroll-margin:96px 0 220px}
 .btn-comprar svg{width:18px;height:18px;flex-shrink:0}
 
 /* Garantia */
@@ -178,7 +183,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:0 48px;height:64px;
       <div class="alert" id="alertBox"></div>
 
       <!-- Dados do comprador -->
-      <div class="resumo-mobile" id="resumoMobile" hidden><span id="resumoTitulo"></span><b id="resumoPreco"></b></div>
+      <div class="resumo-mobile" id="resumoMobile"><span id="resumoTitulo">Carregando…</span><b id="resumoPreco"></b></div>
       <div class="login-card" id="loginCard">
         <div class="card-titulo">Dados para entrega</div>
         <label class="campo-label" for="emailInput">E-mail para receber o ebook</label>
@@ -268,7 +273,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:0 48px;height:64px;
 
       <!-- Botão pagar via Mercado Pago (PIX + Cartão) -->
       <div>
-        <button class="btn-comprar" id="btnPagar" onclick="iniciarPagamento()" disabled>
+        <div class="falta-pagar" id="faltaPagar" aria-live="polite"></div>
+        <button class="btn-comprar espera" id="btnPagar" onclick="iniciarPagamento()" aria-disabled="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
           Pagar com PIX ou Cartão
         </button>
@@ -298,7 +304,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:0 48px;height:64px;
 
 <script src="/js/supabase-client.js?v=97ca610d"></script>
 <script src="/js/brasil-campos.js?v=f42d53f7"></script>
-<script src="/js/checkout-nf.js?v=08668677"></script>
+<script src="/js/checkout-nf.js?v=f0b245e0"></script>
 <script src="/js/tt-client.js?v=6e27b709" onerror="console.error('tt-client falhou ao carregar')"></script>
 <script>
 const WORKER = 'https://tres-trevo-api.al-kbhal.workers.dev';
@@ -427,15 +433,39 @@ function renderObra(p) {
 }
 
 // ── VALIDAÇÃO ─────────────────────────────────────────────
+// No celular o teclado e o aviso de cookies tapam a parte de baixo: o campo tocado sobe para o meio da tela.
+document.addEventListener('focusin', function (e) {
+  if (e.target && e.target.classList && e.target.classList.contains('campo-input') && window.innerWidth < 900) {
+    setTimeout(function () { e.target.scrollIntoView({ block: 'center' }); }, 250);
+  }
+});
 function validarFormulario() {
   const email = document.getElementById('emailInput').value.trim();
   const nome  = document.getElementById('nomeInput').value.trim();
   const ok    = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && nome.length >= 2 && dadosNF() !== null;
-  document.getElementById('btnPagar').disabled = !ok || produtoIndisponivel;
+  const btn   = document.getElementById('btnPagar');
+  btn.disabled = produtoIndisponivel;
+  btn.setAttribute('aria-disabled', String(!ok));
+  btn.classList.toggle('espera', !ok);
+  if (ok) document.getElementById('faltaPagar').textContent = '';
+  else if (document.getElementById('faltaPagar').textContent) mostrarFalta(false);
+  return ok;
+}
+// Lista o que ainda falta para pagar e, se pedido, leva o cursor ao primeiro campo vazio.
+function mostrarFalta(levar) {
+  const falta = [];
+  const email = document.getElementById('emailInput').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) falta.push(['E-mail', 'emailInput']);
+  if (document.getElementById('nomeInput').value.trim().length < 2) falta.push(['Nome', 'nomeInput']);
+  faltaNF().forEach(function (f) { falta.push(f); });
+  const box = document.getElementById('faltaPagar');
+  box.textContent = falta.length ? 'Para pagar, falta preencher: ' + falta.map(function (f) { return f[0]; }).join(', ') + '.' : '';
+  if (levar && falta.length) { const el = document.getElementById(falta[0][1]); el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); }
 }
 
 // ── PAGAMENTO VIA MERCADO PAGO (PIX + CARTÃO) ────────────
 async function iniciarPagamento() {
+  if (!validarFormulario()) { mostrarFalta(true); return; }
   var email = document.getElementById('emailInput').value.trim();
   var nome  = document.getElementById('nomeInput').value.trim();
   var btn   = document.getElementById('btnPagar');
